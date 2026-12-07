@@ -1,0 +1,20 @@
+spring:
+  application:
+    name: rest-learning-lab
+  mvc:
+    problemdetails:
+      # Emit RFC 7807 ProblemDetail bodies for framework-level errors too
+      # (e.g. malformed JSON, wrong content type), not just our own handlers.
+      enabled: true
+
+server:
+  port: 8080
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: always
