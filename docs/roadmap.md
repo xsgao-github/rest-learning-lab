@@ -16,8 +16,9 @@ Each module has a copy-paste prompt in [../PLAN.md](../PLAN.md).
 ## Module 1 — Resource Modeling & URI Design
 
 - **Focus:** Nouns, hierarchy, and stable identifiers.
-- **Work:** Add `Author` as a first-class resource and expose `/api/authors` and `/api/authors/{id}/books`. Decide when to nest vs link.
-- **Verify:** Both collections work; nesting is limited to true containment.
+- **Implemented:** `Author` resource with `/api/authors` CRUD and `/api/authors/{id}/books`; books reference authors by id and expose a relative link.
+- **Verify:** Both collections work; nesting is limited to filtered views, not containment.
+- **Guide:** [module-01-resource-modeling.md](module-01-resource-modeling.md)
 
 ## Module 2 — Validation & RFC 7807 Problem Details
 

@@ -6,6 +6,10 @@ with a checkpoint; do not move on until it passes.
 The finished code lives in `src/`; this guide explains **why each file exists
 and what to verify after creating it**, not just what to type.
 
+> This guide reconstructs the **Module 0 baseline**. Later modules modify these
+> files in place; apply them in order from [roadmap.md](roadmap.md), using each
+> module's guide for the increment.
+
 > **Identifiers:** set `groupId` to your own (this repo uses `xsgao.lab`). The
 > Java package throughout is `xsgao.restlab`, matching the sources. Maven's
 > `groupId` and the Java package are independent.

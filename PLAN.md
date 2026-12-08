@@ -23,6 +23,10 @@ Module 0 is already implemented. The prompts below describe the increments for M
 <a id="module-1"></a>
 ## Module 1: Resource Modeling & URI Design
 
+**Status:** Implemented.
+
+**Guide:** [docs/module-01-resource-modeling.md](docs/module-01-resource-modeling.md)
+
 ### Prompt to Use
 > "Add an `Author` resource alongside `Book`. Create `GET/POST /api/authors`, `GET/PUT/DELETE /api/authors/{id}`, and `GET /api/authors/{id}/books`. Give `Book` an `authorId` foreign key and expose the author as a link rather than embedding it. Keep the existing `/api/books` contract working. Add controller and service tests."
 

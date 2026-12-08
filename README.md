@@ -26,7 +26,8 @@ mvn spring-boot:run
 
 The API starts on `http://localhost:8080`:
 
-- Catalogue: `http://localhost:8080/api/books`
+- Books: `http://localhost:8080/api/books`
+- Authors: `http://localhost:8080/api/authors`
 - Health: `http://localhost:8080/actuator/health`
 
 ### Build & Test
@@ -42,18 +43,27 @@ To reconstruct this baseline file-by-file, follow [docs/build-from-scratch.md](d
 ### Try It
 
 ```bash
-# List the seeded books
+# List the seeded books and authors
 curl -i http://localhost:8080/api/books
+curl -i http://localhost:8080/api/authors
 
-# Create a book -> 201 Created + Location header
+# Create an author -> 201 Created + Location header
+curl -i -X POST http://localhost:8080/api/authors \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Martin Fowler"}'
+
+# Create a book for that author (use the id returned above) -> 201 + Location
 curl -i -X POST http://localhost:8080/api/books \
   -H "Content-Type: application/json" \
-  -d '{"isbn":"978-0134757599","title":"Refactoring","author":"Martin Fowler","publishedYear":2018}'
+  -d '{"isbn":"978-0134757599","title":"Refactoring","authorId":5,"publishedYear":2018}'
 
-# Replace it (use the id returned above) -> 200 OK
+# One author's books: a filtered view, not containment
+curl -i http://localhost:8080/api/authors/5/books
+
+# Replace the book (use the id returned above) -> 200 OK
 curl -i -X PUT http://localhost:8080/api/books/5 \
   -H "Content-Type: application/json" \
-  -d '{"isbn":"978-0134757599","title":"Refactoring (2nd)","author":"Martin Fowler","publishedYear":2018}'
+  -d '{"isbn":"978-0134757599","title":"Refactoring (2nd)","authorId":5,"publishedYear":2018}'
 
 # Fetch a missing id -> 404 + application/problem+json
 curl -i http://localhost:8080/api/books/9999
@@ -73,19 +83,29 @@ A PowerShell smoke test that exercises the whole baseline is included:
 ```text
 src/main/java/xsgao/restlab/
 ├── RestLabApplication.java       # Spring Boot entry point
+├── author/
+│   ├── Author.java               # Domain model
+│   ├── AuthorRequest.java        # Validated request body (create/replace)
+│   ├── AuthorResponse.java       # Response representation
+│   ├── AuthorRepository.java     # Storage abstraction
+│   ├── InMemoryAuthorRepository.java
+│   ├── AuthorService.java        # Use cases + referential integrity
+│   └── AuthorController.java     # Author resource + nested book view
 ├── book/
-│   ├── Book.java                 # Domain model
+│   ├── Book.java                 # Domain model (authorId foreign key)
 │   ├── BookRequest.java          # Validated request body (create/replace)
-│   ├── BookResponse.java         # Response representation
+│   ├── BookResponse.java         # Response representation (author link)
 │   ├── BookRepository.java       # Storage abstraction
 │   ├── InMemoryBookRepository.java
-│   ├── BookService.java          # Use cases + uniqueness rules
+│   ├── BookService.java          # Use cases + uniqueness/author rules
 │   ├── BookController.java       # HTTP verbs, status codes, Location header
-│   └── BookDataSeeder.java       # Seeds a few books on first start
+│   └── BookDataSeeder.java       # Seeds authors and books on first start
 └── web/
     ├── ApiExceptionHandler.java  # RFC 7807 ProblemDetail mapping
     ├── ResourceNotFoundException.java
-    └── DuplicateIsbnException.java
+    ├── DuplicateIsbnException.java
+    ├── UnknownAuthorException.java
+    └── AuthorHasBooksException.java
 ```
 
 ## 🗺️ Learning Roadmap
@@ -93,7 +113,7 @@ src/main/java/xsgao/restlab/
 This project is organized as a series of modules. **Module 0** is the working baseline; later modules each add one HTTP/REST capability and document the observed wire behaviour. See [docs/roadmap.md](docs/roadmap.md) for the detailed plan and [PLAN.md](PLAN.md) for copy-paste prompts.
 
 - [x] **Module 0**: Getting Started — Baseline CRUD & HTTP Semantics → [docs/module-00-setup.md](docs/module-00-setup.md)
-- [ ] **Module 1**: Resource Modeling & URI Design
+- [x] **Module 1**: Resource Modeling & URI Design → [docs/module-01-resource-modeling.md](docs/module-01-resource-modeling.md)
 - [ ] **Module 2**: Validation & RFC 7807 Problem Details
 - [ ] **Module 3**: Filtering, Sorting & Pagination
 - [ ] **Module 4**: Conditional Requests & Caching (ETag / If-None-Match)
@@ -111,6 +131,7 @@ This project is organized as a series of modules. **Module 0** is the working ba
 ## 🧭 Design Rules Used in This Lab
 
 - Resources are nouns under `/api`; verbs live in the HTTP method.
+- Resources reference each other by id and link; nested URIs are filtered views, not ownership.
 - A request/response type is separate from the domain model.
 - `POST` returns `201` with a `Location` header; `DELETE` returns `204`.
 - Client errors use RFC 7807 `application/problem+json`.

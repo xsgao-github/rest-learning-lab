@@ -17,6 +17,12 @@ public interface BookRepository {
 
     Optional<Book> findByIsbn(String isbn);
 
+    /** Books owned by one author; backs the nested collection view. */
+    List<Book> findByAuthorId(Long authorId);
+
+    /** Referential-integrity check used before deleting an author. */
+    boolean existsByAuthorId(Long authorId);
+
     Book save(Book book);
 
     boolean deleteById(Long id);

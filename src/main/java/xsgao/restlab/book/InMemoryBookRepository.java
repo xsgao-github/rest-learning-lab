@@ -39,13 +39,27 @@ public class InMemoryBookRepository implements BookRepository {
     }
 
     @Override
+    public List<Book> findByAuthorId(Long authorId) {
+        return books.values().stream()
+                .filter(book -> book.getAuthorId().equals(authorId))
+                .sorted((a, b) -> Long.compare(a.getId(), b.getId()))
+                .toList();
+    }
+
+    @Override
+    public boolean existsByAuthorId(Long authorId) {
+        return books.values().stream()
+                .anyMatch(book -> book.getAuthorId().equals(authorId));
+    }
+
+    @Override
     public Book save(Book book) {
         if (book.getId() == null) {
             Book persisted = new Book(
                     sequence.incrementAndGet(),
                     book.getIsbn(),
                     book.getTitle(),
-                    book.getAuthor(),
+                    book.getAuthorId(),
                     book.getPublishedYear(),
                     book.isAvailable());
             books.put(persisted.getId(), persisted);

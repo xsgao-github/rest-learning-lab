@@ -8,6 +8,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import xsgao.restlab.web.DuplicateIsbnException;
 import xsgao.restlab.web.ResourceNotFoundException;
+import xsgao.restlab.web.UnknownAuthorException;
 
 import java.util.List;
 
@@ -28,7 +29,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class BookControllerTest {
 
     private static final BookResponse EFFECTIVE_JAVA =
-            new BookResponse(1L, "978-0134685991", "Effective Java", "Joshua Bloch", 2018, true);
+            new BookResponse(1L, "978-0134685991", "Effective Java", 1L, "/api/authors/1", 2018, true);
 
     @Autowired
     private MockMvc mockMvc;
@@ -44,7 +45,8 @@ class BookControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
                 .andExpect(jsonPath("$[0].id").value(1))
-                .andExpect(jsonPath("$[0].title").value("Effective Java"));
+                .andExpect(jsonPath("$[0].title").value("Effective Java"))
+                .andExpect(jsonPath("$[0].authorUrl").value("/api/authors/1"));
     }
 
     @Test
@@ -53,7 +55,8 @@ class BookControllerTest {
 
         mockMvc.perform(get("/api/books/1"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.isbn").value("978-0134685991"));
+                .andExpect(jsonPath("$.isbn").value("978-0134685991"))
+                .andExpect(jsonPath("$.authorId").value(1));
     }
 
     @Test
@@ -75,7 +78,7 @@ class BookControllerTest {
         mockMvc.perform(post("/api/books")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"isbn":"978-0134685991","title":"Effective Java","author":"Joshua Bloch","publishedYear":2018}
+                                {"isbn":"978-0134685991","title":"Effective Java","authorId":1,"publishedYear":2018}
                                 """))
                 .andExpect(status().isCreated())
                 .andExpect(header().string("Location", containsString("/api/books/1")))
@@ -87,11 +90,27 @@ class BookControllerTest {
         mockMvc.perform(post("/api/books")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"isbn":"","title":"","author":"","publishedYear":900}
+                                {"isbn":"","title":"","publishedYear":900}
                                 """))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.status").value(400))
                 .andExpect(jsonPath("$.title").value("Validation failed"));
+    }
+
+    @Test
+    void createWithUnknownAuthorReturns400() throws Exception {
+        when(bookService.create(any(BookRequest.class)))
+                .thenThrow(new UnknownAuthorException("Author 99 was not found"));
+
+        mockMvc.perform(post("/api/books")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"isbn":"978-0134685991","title":"Effective Java","authorId":99,"publishedYear":2018}
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.title").value("Unknown author"));
     }
 
     @Test
@@ -102,7 +121,7 @@ class BookControllerTest {
         mockMvc.perform(post("/api/books")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"isbn":"978-0134685991","title":"Effective Java","author":"Joshua Bloch","publishedYear":2018}
+                                {"isbn":"978-0134685991","title":"Effective Java","authorId":1,"publishedYear":2018}
                                 """))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.status").value(409))
@@ -111,13 +130,13 @@ class BookControllerTest {
 
     @Test
     void replaceReturnsUpdatedBook() throws Exception {
-        BookResponse updated = new BookResponse(1L, "978-0134685991", "Effective Java 3rd", "Joshua Bloch", 2018, true);
+        BookResponse updated = new BookResponse(1L, "978-0134685991", "Effective Java 3rd", 1L, "/api/authors/1", 2018, true);
         when(bookService.replace(eq(1L), any(BookRequest.class))).thenReturn(updated);
 
         mockMvc.perform(put("/api/books/1")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"isbn":"978-0134685991","title":"Effective Java 3rd","author":"Joshua Bloch","publishedYear":2018}
+                                {"isbn":"978-0134685991","title":"Effective Java 3rd","authorId":1,"publishedYear":2018}
                                 """))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.title").value("Effective Java 3rd"));

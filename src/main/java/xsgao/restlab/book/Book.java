@@ -7,21 +7,24 @@ import java.util.Objects;
  *
  * <p>Kept deliberately simple: an in-memory model now, so the lab can focus on
  * HTTP/REST semantics (methods, status codes, headers) before storage concerns.
+ *
+ * <p>{@code authorId} is a foreign key into the author resource. The book does
+ * not embed the author's data; responses expose a link instead.
  */
 public class Book {
 
     private final Long id;
     private String isbn;
     private String title;
-    private String author;
+    private Long authorId;
     private int publishedYear;
     private boolean available;
 
-    public Book(Long id, String isbn, String title, String author, int publishedYear, boolean available) {
+    public Book(Long id, String isbn, String title, Long authorId, int publishedYear, boolean available) {
         this.id = id;
         this.isbn = Objects.requireNonNull(isbn, "isbn");
         this.title = Objects.requireNonNull(title, "title");
-        this.author = Objects.requireNonNull(author, "author");
+        this.authorId = Objects.requireNonNull(authorId, "authorId");
         this.publishedYear = publishedYear;
         this.available = available;
     }
@@ -30,7 +33,7 @@ public class Book {
     public void update(BookRequest request) {
         this.isbn = request.isbn();
         this.title = request.title();
-        this.author = request.author();
+        this.authorId = request.authorId();
         this.publishedYear = request.publishedYear();
     }
 
@@ -46,8 +49,8 @@ public class Book {
         return title;
     }
 
-    public String getAuthor() {
-        return author;
+    public Long getAuthorId() {
+        return authorId;
     }
 
     public int getPublishedYear() {

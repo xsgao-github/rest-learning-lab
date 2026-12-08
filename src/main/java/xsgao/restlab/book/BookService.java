@@ -1,8 +1,10 @@
 package xsgao.restlab.book;
 
 import org.springframework.stereotype.Service;
+import xsgao.restlab.author.AuthorRepository;
 import xsgao.restlab.web.DuplicateIsbnException;
 import xsgao.restlab.web.ResourceNotFoundException;
+import xsgao.restlab.web.UnknownAuthorException;
 
 import java.util.List;
 
@@ -10,9 +12,11 @@ import java.util.List;
 public class BookService {
 
     private final BookRepository repository;
+    private final AuthorRepository authorRepository;
 
-    public BookService(BookRepository repository) {
+    public BookService(BookRepository repository, AuthorRepository authorRepository) {
         this.repository = repository;
+        this.authorRepository = authorRepository;
     }
 
     public List<BookResponse> list() {
@@ -29,7 +33,8 @@ public class BookService {
 
     public BookResponse create(BookRequest request) {
         ensureIsbnAvailable(request.isbn(), null);
-        Book book = new Book(null, request.isbn(), request.title(), request.author(),
+        ensureAuthorExists(request.authorId());
+        Book book = new Book(null, request.isbn(), request.title(), request.authorId(),
                 request.publishedYear(), true);
         return BookResponse.from(repository.save(book));
     }
@@ -38,6 +43,7 @@ public class BookService {
         Book book = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Book " + id + " was not found"));
         ensureIsbnAvailable(request.isbn(), id);
+        ensureAuthorExists(request.authorId());
         book.update(request);
         return BookResponse.from(repository.save(book));
     }
@@ -54,5 +60,11 @@ public class BookService {
                 throw new DuplicateIsbnException("A book with ISBN " + isbn + " already exists");
             }
         });
+    }
+
+    private void ensureAuthorExists(Long authorId) {
+        if (!authorRepository.existsById(authorId)) {
+            throw new UnknownAuthorException("Author " + authorId + " was not found");
+        }
     }
 }
