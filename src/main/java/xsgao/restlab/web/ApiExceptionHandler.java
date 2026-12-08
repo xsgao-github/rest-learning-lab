@@ -41,6 +41,22 @@ public class ApiExceptionHandler {
         return problem;
     }
 
+    @ExceptionHandler(UnknownAuthorException.class)
+    ProblemDetail handleUnknownAuthor(UnknownAuthorException exception) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                HttpStatus.BAD_REQUEST, exception.getMessage());
+        problem.setTitle("Unknown author");
+        return problem;
+    }
+
+    @ExceptionHandler(AuthorHasBooksException.class)
+    ProblemDetail handleAuthorHasBooks(AuthorHasBooksException exception) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                HttpStatus.CONFLICT, exception.getMessage());
+        problem.setTitle("Author has books");
+        return problem;
+    }
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     ProblemDetail handleValidation(MethodArgumentNotValidException exception) {
         String detail = exception.getBindingResult().getFieldErrors().stream()

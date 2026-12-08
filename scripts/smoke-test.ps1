@@ -1,10 +1,10 @@
 #Requires -Version 5.1
 <#
 .SYNOPSIS
-    Smoke-tests the baseline REST Learning Lab API.
+    Smoke-tests the REST Learning Lab API.
 .DESCRIPTION
-    Exercises health, list, create, read, update, 404, and delete against a
-    running server. Start the server first with: mvn spring-boot:run
+    Exercises health, authors, book list/create/read/update, 404, and delete
+    against a running server. Start the server first with: mvn spring-boot:run
 .EXAMPLE
     .\scripts\smoke-test.ps1
 .EXAMPLE
@@ -27,6 +27,13 @@ Write-Host "Base URL: $BaseUrl`n"
 $health = Invoke-WebRequest -Uri "$BaseUrl/actuator/health" -UseBasicParsing
 Show-Result "GET /actuator/health" $health
 
+$authorsResponse = Invoke-WebRequest -Uri "$BaseUrl/api/authors" -UseBasicParsing
+Show-Result "GET /api/authors" $authorsResponse
+$authors = $authorsResponse.Content | ConvertFrom-Json
+Write-Host ("  authors: {0}" -f $authors.Count)
+$authorId = $authors[0].id
+Write-Host ("  using authorId={0}" -f $authorId)
+
 $list = Invoke-WebRequest -Uri "$BaseUrl/api/books" -UseBasicParsing
 Show-Result "GET /api/books" $list
 $books = $list.Content | ConvertFrom-Json
@@ -36,7 +43,7 @@ $isbn = "978-1" + (Get-Random -Minimum 100000000 -Maximum 999999999)
 $createBody = @{
     isbn          = $isbn
     title         = "Smoke Test Book"
-    author        = "Learning Lab"
+    authorId      = $authorId
     publishedYear = 2024
 } | ConvertTo-Json
 
@@ -44,16 +51,19 @@ $created = Invoke-WebRequest -Uri "$BaseUrl/api/books" -Method Post `
     -ContentType "application/json" -Body $createBody -UseBasicParsing
 Show-Result "POST /api/books" $created
 $book = $created.Content | ConvertFrom-Json
-Write-Host ("  id={0} isbn={1}" -f $book.id, $book.isbn)
+Write-Host ("  id={0} isbn={1} authorUrl={2}" -f $book.id, $book.isbn, $book.authorUrl)
 Write-Host ("  Location: {0}" -f $created.Headers["Location"])
 
 $fetched = Invoke-WebRequest -Uri "$BaseUrl/api/books/$($book.id)" -UseBasicParsing
 Show-Result "GET /api/books/$($book.id)" $fetched
 
+$authorBooks = Invoke-WebRequest -Uri "$BaseUrl/api/authors/$authorId/books" -UseBasicParsing
+Show-Result "GET /api/authors/$authorId/books" $authorBooks
+
 $updateBody = @{
     isbn          = $isbn
     title         = "Smoke Test Book (updated)"
-    author        = "Learning Lab"
+    authorId      = $authorId
     publishedYear = 2024
 } | ConvertTo-Json
 
