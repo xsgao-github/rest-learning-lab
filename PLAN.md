@@ -189,7 +189,7 @@ Module 0 is already implemented. The prompts below describe the increments for M
 ## Module 14: CI Pipeline
 
 ### Prompt to Use
-> "Finalize `.github/workflows/ci.yml` to run on push and pull request: check out, set up Java 17 with Maven cache, run `mvn -B verify`, and publish the surefire reports. Ensure a failing test fails the build."
+> "Finalize `.github/workflows/ci.yml` to run on push and pull request: check out, set up Java 25 with Maven cache, run `mvn -B verify`, and publish the surefire reports. Ensure a failing test fails the build."
 
 ### Verification
 - The workflow passes on `main`.

@@ -18,7 +18,7 @@ and what to verify after creating it**, not just what to type.
 
 ## Phase 0 — Prerequisites
 
-- JDK 17: `java -version`
+- JDK 25: `java -version`
 - Maven 3.9+: `mvn -v`
 - Empty directory, `git init`
 
@@ -30,7 +30,7 @@ Nothing compiles until the POM exists. Create `pom.xml` first.
 <parent>
     <groupId>org.springframework.boot</groupId>
     <artifactId>spring-boot-starter-parent</artifactId>
-    <version>3.3.13</version>
+    <version>3.5.16</version>
     <relativePath/>
 </parent>
 
@@ -39,7 +39,7 @@ Nothing compiles until the POM exists. Create `pom.xml` first.
 <version>1.0-SNAPSHOT</version>
 
 <properties>
-    <java.version>17</java.version>
+    <java.version>25</java.version>
 </properties>
 ```
 
@@ -353,7 +353,7 @@ steps:
   - uses: actions/checkout@v5
   - uses: actions/setup-java@v5
     with:
-      java-version: '17'
+      java-version: '25'
       distribution: 'temurin'
       cache: maven
   - run: mvn -B verify

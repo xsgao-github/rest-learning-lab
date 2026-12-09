@@ -6,8 +6,8 @@ The goal is to understand REST as it actually exists on the wire — methods, st
 
 ## 🛠️ Tech Stack
 
-- **Language & Build:** Java 17, Maven
-- **Framework:** Spring Boot 3.3 (Spring Web MVC, Bean Validation, Actuator)
+- **Language & Build:** Java 25, Maven
+- **Framework:** Spring Boot 3.5 (Spring Web MVC, Bean Validation, Actuator)
 - **Testing:** JUnit 5, MockMvc, AssertJ
 - **CI:** GitHub Actions
 
@@ -15,7 +15,7 @@ The goal is to understand REST as it actually exists on the wire — methods, st
 
 ### Prerequisites
 
-- [Java 17+](https://adoptium.net/)
+- [Java 25+](https://adoptium.net/)
 - [Maven 3.9+](https://maven.apache.org/download.cgi)
 
 ### Run
