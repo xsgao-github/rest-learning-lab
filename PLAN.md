@@ -39,6 +39,10 @@ Module 0 is already implemented. The prompts below describe the increments for M
 <a id="module-2"></a>
 ## Module 2: Validation & RFC 7807 Problem Details
 
+**Status:** Implemented.
+
+**Guide:** [docs/module-02-validation.md](docs/module-02-validation.md)
+
 ### Prompt to Use
 > "Harden the error contract. Add Bean Validation to all request records, give each `ProblemDetail` a stable `type` URI (e.g. `https://restlab.local/problems/validation`), and add handlers for malformed JSON (`HttpMessageNotReadableException`), unsupported media type (`415`), and unsupported method (`405`). Ensure every error response is `application/problem+json` and includes `type`, `title`, `status`, and `detail`. Add MockMvc tests for each status."
 

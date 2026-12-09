@@ -114,7 +114,7 @@ This project is organized as a series of modules. **Module 0** is the working ba
 
 - [x] **Module 0**: Getting Started — Baseline CRUD & HTTP Semantics → [docs/module-00-setup.md](docs/module-00-setup.md)
 - [x] **Module 1**: Resource Modeling & URI Design → [docs/module-01-resource-modeling.md](docs/module-01-resource-modeling.md)
-- [ ] **Module 2**: Validation & RFC 7807 Problem Details
+- [x] **Module 2**: Validation & RFC 7807 Problem Details → [docs/module-02-validation.md](docs/module-02-validation.md)
 - [ ] **Module 3**: Filtering, Sorting & Pagination
 - [ ] **Module 4**: Conditional Requests & Caching (ETag / If-None-Match)
 - [ ] **Module 5**: Partial Updates & Optimistic Concurrency (PATCH / If-Match)

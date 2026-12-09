@@ -23,8 +23,9 @@ Each module has a copy-paste prompt in [../PLAN.md](../PLAN.md).
 ## Module 2 — Validation & RFC 7807 Problem Details
 
 - **Focus:** Rejecting bad input with a predictable error contract.
-- **Work:** Add field-level validation, a `type` URI per problem, and handlers for malformed JSON, wrong content type, and unsupported methods.
-- **Verify:** `400`, `405`, and `415` all return `application/problem+json`.
+- **Implemented:** Every error is `application/problem+json` with a stable `type` URI and `instance`; handlers cover validation (with an `errors` member), malformed JSON, `415` with `Accept`, and `405` with `Allow`.
+- **Verify:** `400`, `405`, `409`, and `415` all return a problem body with a `type`; malformed JSON leaks no stack trace.
+- **Guide:** [module-02-validation.md](module-02-validation.md)
 
 ## Module 3 — Filtering, Sorting & Pagination
 

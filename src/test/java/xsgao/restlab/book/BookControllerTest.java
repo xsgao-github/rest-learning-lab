@@ -68,7 +68,9 @@ class BookControllerTest {
                 .andExpect(status().isNotFound())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
                 .andExpect(jsonPath("$.status").value(404))
-                .andExpect(jsonPath("$.title").value("Resource not found"));
+                .andExpect(jsonPath("$.title").value("Resource not found"))
+                .andExpect(jsonPath("$.type").value("https://restlab.local/problems/not-found"))
+                .andExpect(jsonPath("$.instance").value("/api/books/99"));
     }
 
     @Test
@@ -125,7 +127,8 @@ class BookControllerTest {
                                 """))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.status").value(409))
-                .andExpect(jsonPath("$.title").value("Duplicate ISBN"));
+                .andExpect(jsonPath("$.title").value("Duplicate ISBN"))
+                .andExpect(jsonPath("$.type").value("https://restlab.local/problems/conflict"));
     }
 
     @Test
